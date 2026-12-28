@@ -1,177 +1,104 @@
-# STC89C52RC LCD1602 Digital Clock
+# STC89C52RC Embedded Digital Clock
 
-An embedded digital clock project developed using the **STC89C52RC (8051) microcontroller** and C language.
+A digital clock project developed using the **STC89C52RC 8051 microcontroller** and C language. This project implements timekeeping, calendar management, button-based time adjustment, EEPROM data retention, and UART communication.
 
-The project integrates LCD1602 display control, Timer0 interrupt, UART communication, I2C communication, and AT24C02 EEPROM data storage.
-
-It was developed step by step, starting from basic MCU peripheral control and gradually integrating multiple hardware modules and communication protocols.
-
-## Features
-
-- Real-time clock display with AM/PM indication.
-- Date display with leap year calculation.
-- Time and date adjustment through physical buttons.
-- Timer0 interrupt for timekeeping.
-- UART communication for transmitting time data to a PC.
-- Software I2C implementation for AT24C02 EEPROM communication.
-- EEPROM data storage and restoration after power cycling.
-- Modular software architecture with separate functional modules.
-
-## Hardware
+## 1. Hardware Platform
 
 | Component | Description |
 |---|---|
-| MCU | STC89C52RC |
-| Oscillator | 11.0592 MHz |
+| Microcontroller | STC89C52RC |
+| Oscillator | 11.0592 MHz Crystal |
+| Clock Mode | 12T |
 | Display | LCD1602 |
 | EEPROM | AT24C02 |
-| Communication | UART / I2C |
-| Development Board | STC89C52RC Development Board |
+| Communication | UART, Software I2C |
+| Development Environment | Keil C51 |
+| Programming Language | C |
 
-## Development Environment
+## 2. Features
 
-- Keil µVision / C51
-- STC-ISP
-- UART Serial Assistant
-- C Language
+- **Timekeeping:** Uses Timer0 and timer interrupts to implement software-based timekeeping.
+- **Calendar Management:** Supports hour, minute, second, AM/PM, year, month, and day updates, including leap-year calculation.
+- **Time Adjustment:** Implements a button-based state machine for adjusting clock and calendar settings.
+- **EEPROM Data Retention:** Uses AT24C02 EEPROM to save and restore clock settings after power loss.
+- **UART Communication:** Transmits the current time in `HH:MM:SS` format through UART at 4800 baud.
+- **LCD1602 Display:** Displays the current time, date, and adjustment status.
 
-## Pin Configuration
+## 3. Peripheral Implementation
 
-| Function | MCU Pin |
+| Peripheral | Implementation |
 |---|---|
-| LCD RS | P2.6 |
-| LCD RW | P2.5 |
-| LCD EN | P2.7 |
-| LCD Data Bus | P0 |
-| I2C SCL | P2.1 |
-| I2C SDA | P2.0 |
-| Key 1 | P3.1 |
-| Key 2 | P3.0 |
-| Key 3 | P3.2 |
-| UART Trigger Button | P3.3 |
+| GPIO | Controls LCD1602, buttons, and I2C signal lines |
+| Timer0 | 16-bit timer mode with interrupt-based timekeeping |
+| Interrupt | Timer0 overflow interrupt |
+| UART | Serial communication using Timer1 as baud rate generator |
+| Software I2C | Bit-banged I2C communication with AT24C02 |
+| EEPROM | Reads and writes clock settings using AT24C02 |
+| State Machine | Manages button-based time and date adjustment |
 
-## Software Architecture
-
-The project is organized into independent functional modules to improve code readability, maintainability, and reusability.
-
-| Module | Description |
-|---|---|
-| `main.c` | Main program flow, peripheral initialization, display updates, and Timer0 interrupt service routine |
-| `Timer0.c / .h` | Timer0 initialization and configuration |
-| `Time_Setting.c / .h` | Time and date adjustment state machine, leap year calculation, and monthly day calculation |
-| `LCD1602.c / .h` | LCD1602 initialization and display functions |
-| `Key.c / .h` | Button scanning and software debouncing |
-| `UART.c / .h` | UART initialization and time data transmission |
-| `I2C.c / .h` | Software I2C implementation |
-| `AT24C02.c / .h` | EEPROM read/write operations and time/date data storage |
-| `Delay.c / .h` | Software delay function |
-
-## Implementation Details
-
-### 1. Timer0 Interrupt Timekeeping
-
-- Configured Timer0 in Mode 1 (16-bit timer mode).
-- Used an 11.0592 MHz oscillator with a 12T clock mode.
-- Configured an approximately 1 ms timer interval.
-- Accumulated 1000 timer interrupts to generate a one-second time update.
-- Implemented second, minute, and hour rollover.
-- Implemented AM/PM switching and automatic date updates.
-
-### 2. Time and Date Adjustment
-
-Implemented a state machine to manage the time and date adjustment process.
-
-Supported settings:
-
-- Hour
-- Minute
-- Second
-- AM/PM
-- Year
-- Month
-- Day
-
-Physical buttons are used to increment, decrement, and confirm each setting.
-
-Date calculation follows the Gregorian leap year rules and automatically determines the number of days in each month.
-
-### 3. UART Communication
-
-Configured UART using Timer1 Mode 2 as the baud rate generator.
-
-- Baud Rate: 4800 bps
-- Data Format: ASCII
-- Transmission Interface: UART
-
-The `UART_SendTime()` function converts the current time into ASCII characters and transmits the data to a PC serial terminal.
-
-Example output:
+## 4. Project Structure
 
 ```text
-11:59:53
+STC89C52RC-Embedded-Digital-Clock/
+│
+├── Delay.c / Delay.h
+├── I2C.c / I2C.h
+├── AT24C02.c / AT24C02.h
+├── Key.c / Key.h
+├── LCD1602.c / LCD1602.h
+├── Timer0.c / Timer0.h
+├── UART.c / UART.h
+├── Time_Setting.c / Time_Setting.h
+├── main.c
+│
+├── Project.uvproj
+└── README.md
 ```
 
-### 4. Software I2C Communication
+## 5. Technical Highlights
 
-Implemented I2C communication through GPIO bit-banging.
+### Timer0-Based Timekeeping
+- Configures Timer0 in 16-bit mode.
+- Uses a timer interrupt and software counter to generate a nominal 1-second time base.
+- Implements time rollover and calendar updates in software.
 
-Implemented basic I2C operations:
+### Software I2C and EEPROM
+- Implements I2C Start, Stop, byte transmission, byte reception, and ACK/NACK handling.
+- Communicates with AT24C02 to store and retrieve clock settings.
+- Uses a status marker to identify valid saved data.
 
-- Start Condition
-- Stop Condition
-- Byte Write
-- Byte Read
-- Acknowledge (ACK)
-- Not Acknowledge (NACK)
+### State Machine for Time Adjustment
+- Uses multiple states to adjust hours, minutes, seconds, AM/PM, year, month, and day.
+- Uses buttons to increment, decrement, and confirm settings.
 
-The I2C module communicates with the AT24C02 EEPROM for non-volatile data storage.
+### UART Communication
+- Configures UART in 8-bit mode.
+- Uses Timer1 in 8-bit auto-reload mode as the baud rate generator.
+- Transmits time information in a readable serial format.
 
-### 5. AT24C02 EEPROM Data Storage
+## 6. Development Environment
 
-The system stores time and date information in the AT24C02 EEPROM.
+- Keil µVision
+- Keil C51 Compiler
+- STC89C52RC Microcontroller
 
-| EEPROM Address | Stored Data |
-|---|---|
-| 0 | Data Valid Marker |
-| 1 | Hour |
-| 2 | Minute |
-| 3 | Second |
-| 4 | AM/PM |
-| 5 | Day |
-| 6 | Month |
-| 7 | Year (Low Byte) |
-| 8 | Year (High Byte) |
+To build the project, open `Project.uvproj` with Keil µVision, compile the source files, and download the generated firmware to the target microcontroller using a compatible programmer.
 
-The year is stored using two bytes and reconstructed when reading data from the EEPROM.
+## 7. Learning Objectives
 
-At startup, the system checks the data validity marker and performs basic range validation before restoring the saved time and date.
+This project was developed to practice fundamental MCU firmware development concepts, including:
 
-### 6. EEPROM Data Persistence Verification
+- 8051 microcontroller architecture and GPIO control
+- Timer configuration and interrupt handling
+- UART serial communication
+- Software I2C protocol implementation
+- EEPROM read/write operations
+- Modular C programming
+- State machine design
+- Hardware and software integration
 
-Verified EEPROM read/write functionality through the following tests:
+## 8. Notes
 
-1. Write test values to the EEPROM.
-2. Read back and verify the stored values.
-3. Power off and restart the system.
-4. Read the previously stored values again to verify data retention.
+This project uses Timer0-based software timekeeping rather than a dedicated RTC module. Therefore, its time accuracy depends on the oscillator and interrupt timing, and it is not intended to provide precision real-time clock accuracy.
 
-This confirms that the time and date settings can be preserved even after power is removed.
-
-## Technical Skills Demonstrated
-
-- **C Programming:** Pointers, bitwise operations, function modularization, conditional statements, and loop control.
-- **8051 MCU Peripherals:** GPIO, Timer, Interrupt, and LCD control.
-- **Communication Protocols:** UART and I2C.
-- **Embedded Software Design:** State machine implementation and software debouncing.
-- **Non-volatile Memory:** EEPROM read/write operations and data validation.
-- **Debugging:** Keil C51 compilation, debugging, and hardware verification.
-
-## Future Development
-
-This project serves as a foundation for further embedded systems development.
-
-Future learning and development will focus on:
-
-- STM32 microcontroller development.
-- ARM Cortex-M architecture.
-- RTOS fundamentals and practical implementation.
+The project focuses on fundamental 8051 peripheral control and embedded C programming.
