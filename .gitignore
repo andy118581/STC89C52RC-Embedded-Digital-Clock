@@ -1,0 +1,16 @@
+
+# Keil C51 build output
+Objects/
+Listings/
+
+# Keil compiler generated files
+*.OBJ
+*.LST
+*.M51
+*.ABS
+*.HEX
+*.BIN
+
+# Keil user-specific settings
+*.uvopt
+*.uvgui.*

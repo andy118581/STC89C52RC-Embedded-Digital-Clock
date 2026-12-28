@@ -7,9 +7,9 @@
 #include "AT24C02.h"
 #include "UART.h"
 
-void Data_update();
+void Data_update(); //閏年日期判斷函式宣告
 
-unsigned char SettingMode=0; 
+unsigned char SettingMode=0;
 unsigned char KeyNum=0;      //遞增或遞減及確認鍵變數
 
 unsigned int min=59;
@@ -24,13 +24,13 @@ unsigned int T0Count=0;
 
 
 void main()
-{	
+{
 	LCD_Init();     //LCD初始化
 	Time_Load(&hr,&min,&sec,&am_pm,&day,&mon,&year);    //上電即讀取E2PROM時間
 	Timer0_Init();  //定時器初始化呼叫
 	UART_Init();    //UART初始化
 	while(1)
-	{	
+	{
 		if(am_pm%2==0)           //顯示AM PM
 		{
 			LCD_ShowString(1,1,"AM");
@@ -48,18 +48,18 @@ void main()
 		LCD_ShowNum(2,12,mon,2);   //顯示月份
 		LCD_ShowChar(2,14,'/');
 		LCD_ShowNum(2,15,day,2);   //顯示日期
-		
-		KeyNum=Key_Scan();
-		if(KeyNum==4&&SettingMode==0)
+
+		KeyNum=Key_Scan(); //按鍵掃描
+		if(KeyNum==4&&SettingMode==0) //按下k1,k2即存取新時間
 		{
 			Time_Save(&hr,&min,&sec,&am_pm,&day,&mon,&year);
 		}
-		
-		
-		/*調時狀態機*/
+
+
+		/*呼叫調時狀態機*/
 		TimeSetting(&SettingMode,KeyNum,&hr,&min,&sec,&am_pm,&day,&mon,&year);
-		
-		
+
+
 		if(P3_3==0)
 		{
 			Delay(30);
@@ -88,7 +88,7 @@ void Timer0_RoCount() interrupt 1
 		sec=0;
 		min++;
 	}
-		
+
 	//  分
 	if(min==60)
 	{
@@ -111,7 +111,7 @@ void Timer0_RoCount() interrupt 1
 	}
 }
 
-void Data_update(){
+void Data_update(){ //閏年日期判斷函式定義
 	//  日(大月)
 	if(mon==1||mon==3||mon==5||mon==7||mon==8||mon==10||mon==12)
 	{
@@ -129,7 +129,7 @@ void Data_update(){
 			day=1;
 			mon++;
 		}
-			
+
 	//  日(閏年2月)
 	}else if(mon==2&&((year%4==0&&year%100!=0)||(year%100==0&&year%400==0)))
 	{
@@ -138,7 +138,7 @@ void Data_update(){
 			day=1;
 			mon++;
 		}
-		
+
 	//  日(平年2月)
 	}else if(mon==2&&!((year%4==0&&year%100!=0)||(year%400==0)))
 	{
