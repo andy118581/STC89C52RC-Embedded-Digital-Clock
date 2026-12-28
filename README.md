@@ -2,6 +2,10 @@
 
 A digital clock project developed using the **STC89C52RC 8051 microcontroller** and C language. This project implements timekeeping, calendar management, button-based time adjustment, EEPROM data retention, and UART communication.
 
+## Demo Video
+
+[Watch STC89C52RC Digital Clock Demo](https://youtu.be/uu-dxw24bL8)
+
 ## 1. Hardware Platform
 
 | Component | Description |
